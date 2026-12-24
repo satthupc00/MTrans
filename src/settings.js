@@ -222,52 +222,16 @@ $('doUpdate').onclick = async () => {
   }
 };
 
-// ---------- what's new ----------
-async function openWhatsNew() {
-  const body = $('wnBody');
-  body.replaceChildren();
-  try {
-    const wn = await (await fetch('whatsnew.json')).json();
-    const d = wn.date ? wn.date.split('-').reverse().join('/') : '';
-    $('wnVer').textContent = `v${wn.version}${d ? ' · ' + d : ''}`;
-    const box = document.createElement('div');
-    box.className = 'wn';
-    for (const [k, title] of [['new', 'Mới'], ['improved', 'Cải thiện'], ['fixed', 'Sửa lỗi']]) {
-      if (!wn[k] || !wn[k].length) continue;
-      const h = document.createElement('h5');
-      h.textContent = title;
-      const ul = document.createElement('ul');
-      for (const line of wn[k]) { const li = document.createElement('li'); li.textContent = line; ul.append(li); }
-      box.append(h, ul);
-    }
-    body.append(box);
-  } catch {
-    body.textContent = 'Không đọc được nội dung.';
-  }
-  $('modal').hidden = false;
-}
-function closeModal() {
-  const m = $('modal');
-  if (m.hidden || m.classList.contains('closing')) return;
-  m.classList.add('closing');
-  setTimeout(() => { m.hidden = true; m.classList.remove('closing'); }, 160);
-}
-$('whatsnew').onclick = openWhatsNew;
-$('wnClose').onclick = closeModal;
-$('modal').onclick = (e) => { if (e.target === $('modal')) closeModal(); };
-
 // ---------- window ----------
 $('close').onclick = () => invoke('settings_hide');
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape' || document.querySelector('.kbox.rec')) return;
-  if (!$('modal').hidden) closeModal();
-  else invoke('settings_hide');
+  invoke('settings_hide');
 });
 document.addEventListener('contextmenu', (e) => { if (e.target.tagName !== 'INPUT') e.preventDefault(); });
 
 listen('mtrans://tab', ({ payload }) => { showTab(payload); load(); });
 listen('mtrans://settings-changed', load);
-listen('mtrans://update', ({ payload }) => showUpdate(payload));
 listen('mtrans://check-update', () => checkUpdate(true));
 window.addEventListener('focus', load);
 

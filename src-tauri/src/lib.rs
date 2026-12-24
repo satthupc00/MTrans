@@ -855,17 +855,6 @@ pub fn run() {
                 }
             });
 
-            // Quiet update check shortly after start.
-            let upd = handle.clone();
-            std::thread::spawn(move || {
-                std::thread::sleep(std::time::Duration::from_secs(6));
-                let current = upd.package_info().version.to_string();
-                if let Ok(info) = tauri::async_runtime::block_on(updater::check(&current)) {
-                    *upd.state::<AppState>().update.lock().unwrap() = Some(info.clone());
-                    refresh_tray(&upd);
-                    let _ = upd.emit_to("settings", "mtrans://update", info);
-                }
-            });
 
             if first_run || no_key {
                 open_settings_inner(&handle, if first_run { "help" } else { "set" });

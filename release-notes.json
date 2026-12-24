@@ -1,0 +1,10 @@
+{
+  "version": "1.2.3",
+  "date": "2026-12-24",
+  "new": [],
+  "improved": [
+    "Không tự hiện thông báo bản mới nữa: bấm nút kiểm tra cập nhật khi muốn xem có bản mới không",
+    "Bỏ nút What's new trong Cài đặt cho gọn"
+  ],
+  "fixed": []
+}

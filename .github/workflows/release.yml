@@ -31,7 +31,7 @@ jobs:
             echo "exists=false" >> "$GITHUB_OUTPUT"
           fi
           node -e "
-            const w = require('./src/whatsnew.json');
+            const w = require('./release-notes.json');
             const parts = [['new','Mới'],['improved','Cải thiện'],['fixed','Sửa lỗi']]
               .filter(([k]) => w[k] && w[k].length)
               .map(([k,t]) => '### ' + t + '\n' + w[k].map(x => '- ' + x).join('\n'));

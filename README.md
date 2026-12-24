@@ -11,6 +11,6 @@ Dịch nhanh tiếng Anh sang tiếng Việt trên Windows, chạy ở khay hệ
 
 **Cài đặt:** tải `MTrans_x.y.z_x64-setup.exe` ở mục [Releases](https://github.com/satthupc00/MTrans/releases/latest).
 
-Phát hành bản mới: tăng `version` trong `src-tauri/tauri.conf.json` (và `Cargo.toml`, `package.json`), cập nhật `src/whatsnew.json`, push — GitHub Actions tự build và tạo Release.
+Phát hành bản mới: tăng `version` trong `src-tauri/tauri.conf.json` (và `Cargo.toml`, `package.json`), ghi thay đổi vào `release-notes.json` (chỉ dùng cho mô tả GitHub Release, không hiện trong app), push — GitHub Actions tự build và tạo Release.
 
 Created by Mondiro
