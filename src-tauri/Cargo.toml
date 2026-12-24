@@ -1,6 +1,6 @@
 [package]
 name = "mtrans"
-version = "1.2.1"
+version = "1.2.2"
 description = "MTrans - dịch nhanh tiếng Anh sang tiếng Việt"
 authors = ["Mondiro"]
 edition = "2021"

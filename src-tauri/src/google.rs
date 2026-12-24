@@ -3,11 +3,13 @@
 
 use serde_json::Value;
 
-const URL: &str = "https://translate.googleapis.com/translate_a/single";
+/// Same free endpoint on two Google hosts: when one refuses (rate limit, "sorry" page),
+/// the other usually still answers.
+const HOSTS: [&str; 2] = ["https://translate.googleapis.com", "https://translate.google.com"];
 
-async fn call(text: &str, extra: &str) -> Result<Value, String> {
+async fn call_host(host: &str, text: &str, extra: &str) -> Result<Value, String> {
     let url = format!(
-        "{URL}?client=gtx&sl=auto&tl=vi&hl=vi&dj=1&dt=t{extra}&q={}",
+        "{host}/translate_a/single?client=gtx&sl=auto&tl=vi&hl=vi&dj=1&dt=t{extra}&q={}",
         urlencoding::encode(text)
     );
     let resp = crate::http()
@@ -15,13 +17,24 @@ async fn call(text: &str, extra: &str) -> Result<Value, String> {
         .header("User-Agent", "Mozilla/5.0")
         .send()
         .await
-        .map_err(|_| "Không kết nối được Google Dịch".to_string())?;
+        .map_err(|_| "Không kết nối được Google Dịch, kiểm tra mạng".to_string())?;
     if !resp.status().is_success() {
         return Err(format!("Google Dịch trả lỗi {}", resp.status().as_u16()));
     }
     resp.json::<Value>()
         .await
-        .map_err(|_| "Google Dịch đang tạm chặn, thử lại sau".to_string())
+        .map_err(|_| "Google Dịch đang tạm chặn, thử lại sau vài giây".to_string())
+}
+
+async fn call(text: &str, extra: &str) -> Result<Value, String> {
+    let mut last = String::new();
+    for host in HOSTS {
+        match call_host(host, text, extra).await {
+            Ok(v) => return Ok(v),
+            Err(e) => last = e,
+        }
+    }
+    Err(last)
 }
 
 fn joined(v: &Value) -> String {

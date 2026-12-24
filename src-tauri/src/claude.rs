@@ -96,16 +96,6 @@ fn client() -> &'static reqwest::Client {
     crate::http()
 }
 
-/// Open the TLS connection ahead of time so the real request starts faster.
-pub async fn warm_up(key: &str) {
-    let _ = client()
-        .get("https://api.anthropic.com/v1/models?limit=1")
-        .header("x-api-key", key)
-        .header("anthropic-version", API_VERSION)
-        .send()
-        .await;
-}
-
 /// Stream a translation. `on_text` receives each text chunk; the full text is returned.
 pub async fn stream(
     key: &str,

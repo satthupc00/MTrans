@@ -375,7 +375,7 @@ async fn translate_image(app: AppHandle, engine: String, on_event: Channel<ImgMs
         let s = g.as_ref().ok_or("Không có ảnh")?;
         (s.bgra.clone(), s.w, s.h)
     };
-    let mut use_claude = engine == "claude";
+    let use_claude = engine == "claude";
 
     if !use_claude {
         let ocr = tauri::async_runtime::spawn_blocking(move || win::ocr(&bgra, w, h))
@@ -388,24 +388,13 @@ async fn translate_image(app: AppHandle, engine: String, on_event: Channel<ImgMs
                     return Err("notext".into());
                 }
                 let _ = on_event.send(ImgMsg::Ocr(text.clone()));
-                match google::sentence(&text).await {
-                    Ok(t) => {
-                        let _ = on_event.send(ImgMsg::Delta(t));
-                        return Ok(());
-                    }
-                    Err(e) => {
-                        let Some(k) = key.as_ref() else { return Err(e) };
-                        claude::stream(k, &model, &claude::Kind::Sentence, &text, |t| {
-                            let _ = on_event.send(ImgMsg::Delta(t.to_string()));
-                        })
-                        .await?;
-                        return Ok(());
-                    }
-                }
+                // Google only; Claude runs only when the user presses "Dịch với Claude".
+                let t = google::sentence(&text).await?;
+                let _ = on_event.send(ImgMsg::Delta(t));
+                return Ok(());
             }
-            Err(e) if e == "nolang" && key.is_some() => use_claude = true,
             Err(e) if e == "nolang" => {
-                return Err("Windows chưa có gói đọc chữ tiếng Anh. Thêm English trong Settings › Time & Language › Language, hoặc dùng Claude.".into())
+                return Err("Windows chưa có gói đọc chữ tiếng Anh. Thêm English trong Settings › Time & Language › Language của Windows.".into())
             }
             Err(e) => return Err(e),
         }
@@ -432,15 +421,6 @@ fn click_is_outside_popup(app: &AppHandle, x: i32, y: i32) -> bool {
             !(x >= p.x && y >= p.y && x < p.x + s.width as i32 && y < p.y + s.height as i32)
         }
         _ => true,
-    }
-}
-
-/// Open the connection to Claude while the selection is being read, when Claude
-/// may be used (saves the TLS handshake on the real request).
-fn warm_up_claude(app: &AppHandle) {
-    let key = app.state::<AppState>().settings.lock().unwrap().api_key();
-    if let Some(key) = key {
-        tauri::async_runtime::spawn(async move { claude::warm_up(&key).await });
     }
 }
 
@@ -727,22 +707,11 @@ async fn translate(
     }
 
     let full = if google_first {
-        match google_for(&k, &text).await {
-            Ok(t) => {
-                let _ = on_event.send(t.clone());
-                t
-            }
-            // Google refused or is unreachable: fall back to Claude when possible.
-            Err(e) => match key.as_ref() {
-                Some(key) => {
-                    claude::stream(key, &model, &k, &text, |t| {
-                        let _ = on_event.send(t.to_string());
-                    })
-                    .await?
-                }
-                None => return Err(e),
-            },
-        }
+        // Google only (with a backup host inside google.rs). A saved Claude key is never used
+        // here, so an old or expired key cannot turn a Google hiccup into a key error.
+        let t = google_for(&k, &text).await?;
+        let _ = on_event.send(t.clone());
+        t
     } else {
         let key = key.ok_or("nokey")?;
         claude::stream(&key, &model, &k, &text, |t| {
@@ -865,7 +834,6 @@ pub fn run() {
                 for ev in rx {
                     match ev {
                         win::HookEvent::Trigger => {
-                            warm_up_claude(&worker);
                             if let Some(text) = win::grab_selected_text() {
                                 popup_begin(&worker, text);
                             }

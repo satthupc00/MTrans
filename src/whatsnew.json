@@ -1,11 +1,14 @@
 {
-  "version": "1.2.1",
-  "date": "2026-11-07",
-  "new": [],
+  "version": "1.2.2",
+  "date": "2026-12-24",
+  "new": [
+    "Nút \"Xoá key\" trong Cài đặt để bỏ Claude API key cũ"
+  ],
   "improved": [
-    "Khi chọn vùng để dịch, màn hình đứng hình lại (như Snipping Tool) nên dịch được cả phụ đề video đang chạy"
+    "Luôn dịch bằng Google; chỉ dùng Claude khi bạn bấm \"Dịch với Claude\"",
+    "Google Dịch bị lỗi thì tự thử lại qua địa chỉ Google dự phòng"
   ],
   "fixed": [
-    "Video YouTube không còn bị đen khi nhấn phím dịch vùng màn hình"
+    "Không còn báo lỗi API key hết hạn khi bạn không dùng Claude"
   ]
 }

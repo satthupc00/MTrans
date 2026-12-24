@@ -40,6 +40,7 @@ async function load() {
   $('capture').checked = S.capture_enabled;
   $('autostart').checked = S.autostart;
   $('ver').textContent = 'v' + S.version;
+  $('clearKey').hidden = !S.has_key;
   $('key').placeholder = S.has_key ? `Đã lưu (${S.key_hint}) · dán key mới để thay` : 'Dán API key vào đây';
   if (!$('key').value) setHint(S.has_key ? '✓ Đã có API key, nút Dịch với Claude đã sẵn sàng' : 'Chưa có key: đang dịch bằng Google. Cách lấy key ở tab Trợ giúp.', S.has_key ? 'ok' : '');
   document.querySelectorAll('kbd.k-text').forEach((k) => (k.textContent = S.text_key.label));
@@ -163,6 +164,12 @@ async function saveKey() {
   }
 }
 $('saveKey').onclick = saveKey;
+$('clearKey').onclick = async () => {
+  await invoke('save_api_key', { key: '' });
+  $('key').value = '';
+  await load();
+  setHint('Đã xoá key. MTrans dịch bằng Google.', 'ok');
+};
 $('key').addEventListener('keydown', (e) => { if (e.key === 'Enter') saveKey(); });
 
 // ---------- updates ----------
