@@ -696,10 +696,8 @@ async fn translate(
         return Err("nokey".into());
     }
     let engine = if google_first { "google".to_string() } else { model.clone() };
-    let cache_key = match k {
-        claude::Kind::Sentence => None,
-        _ => Some(format!("{kind}|{engine}|{}", text.to_lowercase())),
-    };
+    // Sentences are cached too: translating the same text again costs no request.
+    let cache_key = Some(format!("{kind}|{engine}|{}", text.to_lowercase()));
     if let Some(ck) = &cache_key {
         if let Some(hit) = state.cache.lock().unwrap().get(ck) {
             return Ok(hit.clone());

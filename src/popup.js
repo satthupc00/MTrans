@@ -57,6 +57,11 @@ function showError(e) {
     row.append(b);
   } else {
     row.append(el('span', null, String(e || 'Có lỗi xảy ra')));
+    if (lastShow) {
+      const again = el('button', 'lnk', 'Thử lại');
+      again.onclick = () => start(lastShow);
+      row.append(again);
+    }
   }
   pop.append(row);
   fit(true);
@@ -326,12 +331,16 @@ function startImage(seq, engine) {
     });
 }
 
-listen('mtrans://show', ({ payload }) => {
-  cur = payload.seq;
-  if (payload.mode === 'word') startWord(payload.text, payload.seq);
-  else if (payload.mode === 'image') startImage(payload.seq, 'auto');
-  else startSentence(payload.text, payload.seq);
-});
+let lastShow = null;
+function start(payload) {
+  lastShow = payload;
+  cur = payload.seq + Math.random() * 1e-6; // a retry is a new request: ignore late chunks of the old one
+  const seq = cur;
+  if (payload.mode === 'word') startWord(payload.text, seq);
+  else if (payload.mode === 'image') startImage(seq, 'auto');
+  else startSentence(payload.text, seq);
+}
+listen('mtrans://show', ({ payload }) => start(payload));
 
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') invoke('popup_hide');

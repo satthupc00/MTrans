@@ -1,10 +1,14 @@
 {
-  "version": "1.2.3",
+  "version": "1.2.4",
   "date": "2026-12-24",
-  "new": [],
-  "improved": [
-    "Không tự hiện thông báo bản mới nữa: bấm nút kiểm tra cập nhật khi muốn xem có bản mới không",
-    "Bỏ nút What's new trong Cài đặt cho gọn"
+  "new": [
+    "Nút \"Thử lại\" ngay trong popup khi dịch bị lỗi"
   ],
-  "fixed": []
+  "improved": [
+    "Khi Google tạm giới hạn, app tự chờ và thử lại qua 3 địa chỉ Google khác nhau",
+    "Nhớ cả bản dịch câu: dịch lại cùng nội dung hiện ngay, không gửi lại Google"
+  ],
+  "fixed": [
+    "Ít gặp lỗi \"Google Dịch trả lỗi 429\" hơn, và báo lỗi dễ hiểu hơn khi vẫn gặp"
+  ]
 }

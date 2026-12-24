@@ -3,38 +3,103 @@
 
 use serde_json::Value;
 
-/// Same free endpoint on two Google hosts: when one refuses (rate limit, "sorry" page),
-/// the other usually still answers.
+/// Same free endpoint on two Google hosts; Google limits each separately.
 const HOSTS: [&str; 2] = ["https://translate.googleapis.com", "https://translate.google.com"];
+/// A third free endpoint (the one Chrome's dictionary extension uses), plain translation only.
+const SIMPLE: &str = "https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=auto&tl=vi";
+/// Wait before each retry round when Google says "too many requests".
+const BACKOFF_MS: [u64; 3] = [0, 900, 2200];
 
-async fn call_host(host: &str, text: &str, extra: &str) -> Result<Value, String> {
-    let url = format!(
-        "{host}/translate_a/single?client=gtx&sl=auto&tl=vi&hl=vi&dj=1&dt=t{extra}&q={}",
-        urlencoding::encode(text)
-    );
-    let resp = crate::http()
-        .get(url)
-        .header("User-Agent", "Mozilla/5.0")
-        .send()
-        .await
-        .map_err(|_| "Không kết nối được Google Dịch, kiểm tra mạng".to_string())?;
-    if !resp.status().is_success() {
-        return Err(format!("Google Dịch trả lỗi {}", resp.status().as_u16()));
-    }
-    resp.json::<Value>()
-        .await
-        .map_err(|_| "Google Dịch đang tạm chặn, thử lại sau vài giây".to_string())
+pub const LIMITED: &str = "Google Dịch đang tạm giới hạn vì dịch nhiều trong thời gian ngắn. Đợi vài giây rồi bấm Thử lại.";
+
+enum Fail {
+    /// 429 / 503 / "sorry" page: worth retrying a bit later or on another host.
+    Limited,
+    /// No network or another error: retrying will not help.
+    Other(String),
 }
 
+async fn fetch(url: String) -> Result<Value, Fail> {
+    let resp = crate::http()
+        .get(url)
+        .header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36")
+        .send()
+        .await
+        .map_err(|_| Fail::Other("Không kết nối được Google Dịch, kiểm tra mạng".into()))?;
+    let code = resp.status().as_u16();
+    if code == 429 || code == 503 || code == 302 {
+        return Err(Fail::Limited);
+    }
+    if !resp.status().is_success() {
+        return Err(Fail::Other(format!("Google Dịch trả lỗi {code}")));
+    }
+    // A redirect to the "unusual traffic" page comes back as HTML, not JSON.
+    resp.json::<Value>().await.map_err(|_| Fail::Limited)
+}
+
+fn single_url(host: &str, text: &str, extra: &str) -> String {
+    format!(
+        "{host}/translate_a/single?client=gtx&sl=auto&tl=vi&hl=vi&dj=1&dt=t{extra}&q={}",
+        urlencoding::encode(text)
+    )
+}
+
+/// Full response (with dictionary parts when `extra` asks), retried across hosts.
 async fn call(text: &str, extra: &str) -> Result<Value, String> {
-    let mut last = String::new();
-    for host in HOSTS {
-        match call_host(host, text, extra).await {
-            Ok(v) => return Ok(v),
-            Err(e) => last = e,
+    for wait in BACKOFF_MS {
+        if wait > 0 {
+            tokio_sleep(wait).await;
+        }
+        for host in HOSTS {
+            match fetch(single_url(host, text, extra)).await {
+                Ok(v) => return Ok(v),
+                Err(Fail::Other(e)) => return Err(e),
+                Err(Fail::Limited) => {}
+            }
         }
     }
-    Err(last)
+    Err(LIMITED.into())
+}
+
+/// First string anywhere in a JSON value (the simple endpoint nests its answer).
+fn first_string(v: &Value) -> Option<String> {
+    match v {
+        Value::String(s) => Some(s.clone()),
+        Value::Array(a) => a.iter().find_map(first_string),
+        _ => None,
+    }
+}
+
+/// Plain translation: the main endpoint on both hosts, then the simple one, retried.
+async fn plain(text: &str) -> Result<String, String> {
+    for wait in BACKOFF_MS {
+        if wait > 0 {
+            tokio_sleep(wait).await;
+        }
+        for host in HOSTS {
+            match fetch(single_url(host, text, "")).await {
+                Ok(v) => {
+                    let t = joined(&v);
+                    if !t.is_empty() {
+                        return Ok(t);
+                    }
+                }
+                Err(Fail::Other(e)) => return Err(e),
+                Err(Fail::Limited) => {}
+            }
+        }
+        let url = format!("{SIMPLE}&q={}", urlencoding::encode(text));
+        if let Ok(v) = fetch(url).await {
+            if let Some(t) = first_string(&v).map(|t| t.trim().to_string()).filter(|t| !t.is_empty()) {
+                return Ok(t);
+            }
+        }
+    }
+    Err(LIMITED.into())
+}
+
+async fn tokio_sleep(ms: u64) {
+    tokio::time::sleep(std::time::Duration::from_millis(ms)).await;
 }
 
 fn joined(v: &Value) -> String {
@@ -68,11 +133,7 @@ fn pos_vi(pos: &str) -> String {
 
 /// One line: "| nghĩa" (Google has no IPA).
 pub async fn short(text: &str) -> Result<String, String> {
-    let v = call(text, "").await?;
-    let t = joined(&v);
-    if t.is_empty() {
-        return Err("Google Dịch không trả kết quả".into());
-    }
+    let t = plain(text).await?;
     Ok(format!("| {t}"))
 }
 
@@ -119,7 +180,7 @@ pub async fn sentence(text: &str) -> Result<String, String> {
     let mut chunk = String::new();
     for para in text.split('\n') {
         if chunk.len() + para.len() > 1500 && !chunk.is_empty() {
-            out.push_str(&joined(&call(&chunk, "").await?));
+            out.push_str(&plain(&chunk).await?);
             out.push('\n');
             chunk.clear();
         }
@@ -129,7 +190,7 @@ pub async fn sentence(text: &str) -> Result<String, String> {
         chunk.push_str(para);
     }
     if !chunk.is_empty() {
-        out.push_str(&joined(&call(&chunk, "").await?));
+        out.push_str(&plain(&chunk).await?);
     }
     let out = out.trim().to_string();
     if out.is_empty() {
