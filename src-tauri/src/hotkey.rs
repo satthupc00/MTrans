@@ -79,7 +79,7 @@ impl Hotkey {
         }
         if self.mods & (CTRL | ALT) != 0 && typing {
             return Ok(format!(
-                "Lưu ý: {} sẽ không còn dùng được trong app khác (MTrans giữ phím này).",
+                "Lưu ý: {} sẽ không còn dùng được trong app khác (M Trans giữ phím này).",
                 self.label()
             ));
         }

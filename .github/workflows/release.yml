@@ -37,7 +37,7 @@ jobs:
               .map(([k,t]) => '### ' + t + '\n' + w[k].map(x => '- ' + x).join('\n'));
             const body = parts.join('\n\n') +
               '\n\n---\nTải file **MTrans_' + w.version + '_x64-setup.exe** bên dưới để cài. ' +
-              'Nếu đã cài, MTrans sẽ tự báo khi có bản mới.\n\n_Created by Mondiro_';
+              'Nếu đã cài, bấm nút kiểm tra cập nhật trong app.\n\n_Created by Mondiro_';
             require('fs').writeFileSync('release-notes.md', body);
           "
           {
@@ -70,7 +70,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tagName: v__VERSION__
-          releaseName: MTrans v__VERSION__
+          releaseName: M Trans v__VERSION__
           releaseBody: ${{ steps.meta.outputs.notes }}
           releaseDraft: false
           prerelease: false

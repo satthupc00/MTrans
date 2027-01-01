@@ -455,7 +455,7 @@ fn refresh_tray(app: &AppHandle) {
         if let Ok(img) = Image::from_bytes(bytes) {
             let _ = t.icon.set_icon(Some(img));
         }
-        let mut tip = if s.enabled { "MTrans".to_string() } else { "MTrans (đang tắt)".to_string() };
+        let mut tip = if s.enabled { "M Trans".to_string() } else { "M Trans (đang tắt)".to_string() };
         match upd {
             Some(u) if u.has_update => {
                 let _ = t.update.set_text(format!("Cập nhật lên v{}", u.latest));
@@ -491,13 +491,13 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
     let settings = MenuItem::with_id(app, "settings", "Cài đặt", true, None::<&str>)?;
     let help = MenuItem::with_id(app, "help", "Trợ giúp", true, None::<&str>)?;
     let update = MenuItem::with_id(app, "update", "Kiểm tra cập nhật", true, None::<&str>)?;
-    let quit = MenuItem::with_id(app, "quit", "Thoát MTrans", true, None::<&str>)?;
+    let quit = MenuItem::with_id(app, "quit", "Thoát M Trans", true, None::<&str>)?;
     let sep1 = PredefinedMenuItem::separator(app)?;
     let sep2 = PredefinedMenuItem::separator(app)?;
     let menu = Menu::with_items(app, &[&toggle, &capture, &sep1, &settings, &help, &update, &sep2, &quit])?;
     let icon = TrayIconBuilder::with_id("main")
         .icon(Image::from_bytes(if s.enabled { TRAY_ON } else { TRAY_OFF })?)
-        .tooltip("MTrans")
+        .tooltip("M Trans")
         .menu(&menu)
         .show_menu_on_left_click(false)
         .on_menu_event(|app, e| match e.id().as_ref() {

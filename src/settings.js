@@ -168,7 +168,7 @@ $('clearKey').onclick = async () => {
   await invoke('save_api_key', { key: '' });
   $('key').value = '';
   await load();
-  setHint('Đã xoá key. MTrans dịch bằng Google.', 'ok');
+  setHint('Đã xoá key. M Trans dịch bằng Google.', 'ok');
 };
 $('key').addEventListener('keydown', (e) => { if (e.key === 'Enter') saveKey(); });
 

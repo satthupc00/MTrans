@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "MTrans",
-  "version": "1.2.4",
+  "version": "1.2.5",
   "identifier": "com.mondiro.mtrans",
   "build": {
     "frontendDist": "../src"
@@ -12,7 +12,7 @@
       {
         "label": "popup",
         "url": "popup.html",
-        "title": "MTrans",
+        "title": "M Trans",
         "width": 320,
         "height": 46,
         "visible": false,
@@ -27,7 +27,7 @@
       {
         "label": "settings",
         "url": "settings.html",
-        "title": "MTrans",
+        "title": "M Trans",
         "width": 420,
         "height": 640,
         "visible": false,
@@ -40,7 +40,7 @@
       {
         "label": "capture",
         "url": "capture.html",
-        "title": "MTrans",
+        "title": "M Trans",
         "width": 800,
         "height": 600,
         "visible": false,
@@ -73,7 +73,8 @@
     ],
     "windows": {
       "nsis": {
-        "installMode": "currentUser"
+        "installMode": "currentUser",
+        "installerHooks": "nsis-hooks.nsh"
       }
     }
   }

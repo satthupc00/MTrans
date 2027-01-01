@@ -1,14 +1,9 @@
 {
-  "version": "1.2.4",
-  "date": "2026-12-24",
-  "new": [
-    "Nút \"Thử lại\" ngay trong popup khi dịch bị lỗi"
-  ],
+  "version": "1.2.5",
+  "date": "2027-01-01",
+  "new": [],
   "improved": [
-    "Khi Google tạm giới hạn, app tự chờ và thử lại qua 3 địa chỉ Google khác nhau",
-    "Nhớ cả bản dịch câu: dịch lại cùng nội dung hiện ngay, không gửi lại Google"
+    "Đổi tên app thành M Trans, dữ liệu và cài đặt cũ giữ nguyên"
   ],
-  "fixed": [
-    "Ít gặp lỗi \"Google Dịch trả lỗi 429\" hơn, và báo lỗi dễ hiểu hơn khi vẫn gặp"
-  ]
+  "fixed": []
 }
