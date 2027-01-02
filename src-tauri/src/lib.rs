@@ -2,6 +2,8 @@ mod claude;
 mod google;
 mod hotkey;
 mod settings;
+#[cfg(windows)]
+mod shortcut;
 mod updater;
 mod win;
 
@@ -823,6 +825,8 @@ pub fn run() {
                 frame: Mutex::new(None),
             });
             build_tray(&handle)?;
+            #[cfg(windows)]
+            shortcut::ensure();
 
             // Keyboard/mouse hooks feed a worker thread that does the slow parts.
             let (tx, rx) = std::sync::mpsc::channel::<win::HookEvent>();

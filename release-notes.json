@@ -1,9 +1,9 @@
 {
-  "version": "1.2.5",
-  "date": "2027-01-01",
+  "version": "1.2.6",
+  "date": "2027-01-02",
   "new": [],
   "improved": [
-    "Đổi tên app thành M Trans, dữ liệu và cài đặt cũ giữ nguyên"
+    "Tự tạo lại shortcut trong Start Menu nếu bị mất, để gõ tên app là tìm ra"
   ],
   "fixed": []
 }

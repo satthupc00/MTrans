@@ -1,6 +1,6 @@
 [package]
 name = "mtrans"
-version = "1.2.5"
+version = "1.2.6"
 description = "M Trans - dịch nhanh tiếng Anh sang tiếng Việt"
 authors = ["Mondiro"]
 edition = "2021"
@@ -29,6 +29,7 @@ urlencoding = "2"
 arboard = "3"
 windows = { version = "0.61", features = [
   "Win32_Foundation",
+  "Win32_UI_Shell",
   "Win32_UI_WindowsAndMessaging",
   "Win32_UI_Input_KeyboardAndMouse",
   "Win32_System_LibraryLoader",
